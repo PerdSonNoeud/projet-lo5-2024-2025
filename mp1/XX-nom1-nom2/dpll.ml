@@ -51,8 +51,11 @@ let coloriage = [
    applique la simplification de l'ensemble des clauses en mettant
    le littéral l à vrai *)
 let simplifie l clauses =
-  (* à compléter *)
-  []
+     let rec simplifie l clauses =
+      match clauses with
+      | [] -> [] (* liste deja simplifier *)
+      | h :: t -> ( List.fold_right ( fun h acc -> if h = l then [] else h::acc ) clauses [] ) (* parcours la clause h et veriifie si dans la clause à l*)
+                  :: (simplifie l t ) (* simplifie les clauses restantes *)
 
 (* solveur_split : int list list -> int list -> int list option
    exemple d'utilisation de `simplifie' *)
@@ -89,9 +92,13 @@ let pur clauses =
     - si `clauses' contient au moins une clause unitaire, retourne
       le littéral de cette clause unitaire ;
     - sinon, lève une exception `Not_found' *)
-let unitaire clauses =
-  (* à compléter *)
-  0
+
+  exception Not_found
+  let rec unitaire clauses =
+    match clauses with
+    | [] -> raise Not_found (* exception car pas de clause unnitaire *)
+    | [x] :: _  -> x (* si la une clause a un element alors on retourne l'élément *)
+    | _ :: t -> unitaire t (* retourne alors les clauses restantes  *)
 
 (* solveur_dpll_rec : int list list -> int list -> int list option *)
 let rec solveur_dpll_rec clauses interpretation =
