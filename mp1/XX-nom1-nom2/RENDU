@@ -10,9 +10,9 @@ Date limite: le vendredi 25 octobre 2024 à 19:00
 
 Identité
 --------
-Nombre de binôme: **à remplir**
-Nom, prénom 1: **à remplir**
-Nom, prénom 2: **à remplir**
+Nombre de binôme: 22
+Nom, prénom 1: JIN Christophe
+Nom, prénom 2: YU Mina
 
 
 Questions sur votre code
@@ -21,7 +21,8 @@ Questions sur votre code
    et que ensuite `./dpll sudoku-4x4.cnf` donne la réponse attendue (voir
    fichier README) ?
 
-**à remplir**
+Nous avons testé que 'make dpll' s'exécute sans erreur et sans warnings et './dpll sudoku-4x4.cnf' donne les réponses attendue.
+
 
 ---
 
@@ -32,7 +33,14 @@ Questions sur votre code
    - Si non, expliquez en quelques phrases en français comment
      fonctionne votre implémentation de `simplifie`.
 
-**à remplir**
+La fonction que nous avons écrite parcourt récursivement les clauses et applique des règles de simplification basées sur le littéral l :
+     - Si une clause contient le littéral l, la clause entière est supprimée, car elle est satisfaite.
+     - Si une clause contient le littéral opposé -l, ce littéral est retiré de la clause.
+     - Les autres littéraux sont conservés dans la clause.
+
+La fonction 'List.fold_right' est utilisée pour parcourir chaque clause individuellement et effectuer la simplification au niveau des littéraux.
+Ensuite, la fonction 'simplifie' est appelée récursivement pour traiter les clauses restantes.
+La fonction 'List.filter' est utilisée pour retirer les clauses vides du résultat.
 
 ---
 
@@ -45,7 +53,11 @@ Questions sur votre code
    comment ces fonctions auxiliaires sont utilisées dans votre
    implémentation de la fonction `unitaire`.
 
-**à remplir**
+La fonction 'unitaire' utilise une fonction auxiliaire interne appelée 'aux_unitaire' qui parcourt récursivement les clauses :
+   - Si aucune clause unitaire n'existe, elle lève l'exception Not_found.
+   - Si une clause unitaire est trouvée, elle renvoie cet élément.
+   - Sinon, elle continue avec les clauses suivantes.
+La fonction principale 'unitaire' appelle simplement cette fonction auxiliaire pour traiter les clauses.
 
 ---
 
@@ -54,7 +66,14 @@ Questions sur votre code
    quelques phrases en français comment ces fonctions auxiliaires sont
    utilisées dans votre implémentation de la fonction `pur`.
 
-**à remplir**
+Dans l'implémentation de la fonction 'pur', il y a deux fonctions auxiliaires principales :
+    - List.fold_right : Cette fonction est utilisée pour concaténer toutes les clauses en une seule liste de littéraux.
+    - List.mem : Cette fonction est utilisée pour vérifier si le littéral opposé de h (c'est-à-dire -h) existe dans la liste.
+      Si -h n'est pas trouvé, cela signifie que h est un littéral pur et peut être retourné.
+
+La fonction 'find' utilise ces auxiliaires pour parcourir la liste des littéraux et déterminer si un littéral est pur.
+Si aucun littéral pur n'est trouvé, l'exception "pas de littéral pur" est levée.
+
 
 ---
 
@@ -62,7 +81,11 @@ Questions sur votre code
    `solveur_split` et `solveur_dpll_rec` ont un comportement
    différent, et expliquez les différences entre ces deux fonctions.
 
-**à remplir**
+La fonction 'solveur_split' explore toutes les branches possibles de manière exhaustive,
+elle cherche juste à simplifier avec les premiers littéral qu'elle trouve.
+
+La fonction 'solveur_dpll_rec' est optimisé grâce aux règles du DPLL (détection de clauses unitaires et de littéraux purs),
+ce qui lui permet de résoudre plus rapidement certaines formules, en particulier celles contenant des simplifications évidentes.
 
 ---
 
