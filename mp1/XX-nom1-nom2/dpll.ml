@@ -50,12 +50,12 @@ let coloriage = [
 (* simplifie : int -> int list list -> int list list 
    applique la simplification de l'ensemble des clauses en mettant
    le littéral l à vrai *)
-let simplifie l clauses =
-     let rec simplifie l clauses =
-      match clauses with
-      | [] -> [] (* liste deja simplifier *)
-      | h :: t -> ( List.fold_right ( fun h acc -> if h = l then [] else h::acc ) clauses [] ) (* parcours la clause h et veriifie si dans la clause à l*)
-                  :: (simplifie l t ) (* simplifie les clauses restantes *)
+let rec simplifie l clauses =
+  match clauses with
+  | [] -> [] (* Si la liste des clauses est vide *)
+  | h :: t -> List.filter (fun clause -> clause <> [] )
+  ( ( List.fold_right (fun x acc -> if x = l then [] else if  x = -l then acc else x :: acc) h [] ) (* parcours la clause h et verifie si l est dans la clause h *)
+             :: ( simplifie l t ) ) (* List.filter retire les clauses vide *)
 
 (* solveur_split : int list list -> int list -> int list option
    exemple d'utilisation de `simplifie' *)
@@ -74,8 +74,8 @@ let rec solveur_split clauses interpretation =
   | _    -> branche
 
 (* tests *)
-(* let () = print_modele (solveur_split systeme []) *)
-(* let () = print_modele (solveur_split coloriage []) *)
+let () = print_modele (solveur_split systeme [])
+let () = print_modele (solveur_split coloriage [])
 
 (* solveur dpll récursif *)
 (* ----------------------------------------------------------- *)
@@ -84,32 +84,55 @@ let rec solveur_split clauses interpretation =
     - si `clauses' contient au moins un littéral pur, retourne
       ce littéral ;
     - sinon, lève une exception `Failure "pas de littéral pur"' *)
+
 let pur clauses =
-  (* à compléter *)
-  0
+    let rec find list =
+        match list with
+        | [] -> failwith "pas de littéral pur" (* exception car pas de littéral *)
+        | h :: t -> if List.mem ( -h ) list  then h else find t (* renvoie h si le littéral h est pur sinon il continue avec les autres littéraux *)
+    in find ( List.fold_right ( fun h acc -> acc @ h ) clauses [] ) (* List.fold_right concaténe toutes les clauses en une seule liste de littéraux. *)
 
 (* unitaire : int list list -> int
     - si `clauses' contient au moins une clause unitaire, retourne
       le littéral de cette clause unitaire ;
     - sinon, lève une exception `Not_found' *)
 
-  exception Not_found
-  let rec unitaire clauses =
-    match clauses with
-    | [] -> raise Not_found (* exception car pas de clause unnitaire *)
-    | [x] :: _  -> x (* si la une clause a un element alors on retourne l'élément *)
-    | _ :: t -> unitaire t (* retourne alors les clauses restantes  *)
+exception Not_found
+let unitaire clauses =
+    let rec aux_unitaire clauses =
+        match clauses with
+        | [] -> raise Not_found (* exception car pas de clause unitaire *)
+        | [x] :: _  -> x (* si la une clause a un element alors on retourne l'élément *)
+        | _ :: t -> aux_unitaire t (* retourne alors les clauses restantes  *)
+    in aux_unitaire clauses
 
 (* solveur_dpll_rec : int list list -> int list -> int list option *)
 let rec solveur_dpll_rec clauses interpretation =
-  (* à compléter *)
-  None
+  (* l'ensemble vide de clauses est satisfiable *)
+  if clauses = [] then Some interpretation else
+
+  (* la clause vide n'est jamais satisfiable *)
+  if mem [] clauses then None else
+
+  (* existance d'un unitaire  *)
+  try let l = unitaire clauses in solveur_dpll_rec (simplifie l clauses) (l :: interpretation) with Not_found -> (* test unitaire clauses et attrape l'exception s'il en a une *)
+
+  (* existance d'un pur *)
+  try let l = pur clauses in solveur_dpll_rec (simplifie l clauses) (l :: interpretation) with Failure _ -> (* test pur clauses et attrape l'exception s'il en a une *)
+
+  (* branchement *)
+  let l = List.hd ( List.hd clauses ) in
+  let branche = solveur_dpll_rec (simplifie l clauses) (l::interpretation) in
+    match branche with
+    | None -> solveur_dpll_rec (simplifie (-l) clauses) ((-l) :: interpretation)
+    | _ -> branche
+
 
 
 (* tests *)
 (* ----------------------------------------------------------- *)
-(* let () = print_modele (solveur_dpll_rec systeme []) *)
-(* let () = print_modele (solveur_dpll_rec coloriage []) *)
+let () = print_modele (solveur_dpll_rec systeme [])
+let () = print_modele (solveur_dpll_rec coloriage [])
 
 let () =
   let clauses = Dimacs.parse Sys.argv.(1) in
