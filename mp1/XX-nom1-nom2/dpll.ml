@@ -53,9 +53,9 @@ let coloriage = [
 let rec simplifie l clauses =
   match clauses with
   | [] -> [] (* Si la liste des clauses est vide *)
-  | h :: t -> List.filter (fun clause -> clause <> [] )
-  ( ( List.fold_right (fun x acc -> if x = l then [] else if  x = -l then acc else x :: acc) h [] ) (* parcours la clause h et verifie si l est dans la clause h *)
-             :: ( simplifie l t ) ) (* List.filter retire les clauses vide *)
+  | h :: t ->
+    let clause = ( List.fold_right (fun x acc -> if x = l then [] else if  x = -l then acc else x :: acc) h [] ) in (* parcours la clause h et verifie si l est dans la clause h *)
+        if clause = [] then simplifie l t else clause :: ( simplifie l t ) (* retire les clauses vide *)
 
 (* solveur_split : int list list -> int list -> int list option
    exemple d'utilisation de `simplifie' *)
@@ -74,8 +74,10 @@ let rec solveur_split clauses interpretation =
   | _    -> branche
 
 (* tests *)
+(*
 let () = print_modele (solveur_split systeme [])
 let () = print_modele (solveur_split coloriage [])
+*)
 
 (* solveur dpll récursif *)
 (* ----------------------------------------------------------- *)
@@ -89,8 +91,9 @@ let pur clauses =
     let rec find list =
         match list with
         | [] -> failwith "pas de littéral pur" (* exception car pas de littéral *)
-        | h :: t -> if List.mem ( -h ) list  then h else find t (* renvoie h si le littéral h est pur sinon il continue avec les autres littéraux *)
-    in find ( List.fold_right ( fun h acc -> acc @ h ) clauses [] ) (* List.fold_right concaténe toutes les clauses en une seule liste de littéraux. *)
+        | h :: t -> if ( List.mem ( -h ) list ) then h else find t (* renvoie h si le littéral h est pur sinon il continue avec les autres littéraux *)
+    in find ( List.flatten clauses ) (* List.fold_right concaténe toutes les clauses en une seule liste de littéraux. *)
+
 
 (* unitaire : int list list -> int
     - si `clauses' contient au moins une clause unitaire, retourne
@@ -102,8 +105,7 @@ let unitaire clauses =
     let rec aux_unitaire clauses =
         match clauses with
         | [] -> raise Not_found (* exception car pas de clause unitaire *)
-        | [x] :: _  -> x (* si la une clause a un element alors on retourne l'élément *)
-        | _ :: t -> aux_unitaire t (* retourne alors les clauses restantes  *)
+        | h :: t -> if ( List.length h ) = 1 then List.hd h else aux_unitaire t (* si la longueur de h c 'est 1 alors c h est un unitaire sinon retourne les clauses restantes  *)
     in aux_unitaire clauses
 
 (* solveur_dpll_rec : int list list -> int list -> int list option *)
@@ -131,8 +133,10 @@ let rec solveur_dpll_rec clauses interpretation =
 
 (* tests *)
 (* ----------------------------------------------------------- *)
+(*
 let () = print_modele (solveur_dpll_rec systeme [])
 let () = print_modele (solveur_dpll_rec coloriage [])
+*)
 
 let () =
   let clauses = Dimacs.parse Sys.argv.(1) in

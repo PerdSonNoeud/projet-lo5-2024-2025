@@ -40,7 +40,6 @@ La fonction que nous avons écrite parcourt récursivement les clauses et appliq
 
 La fonction 'List.fold_right' est utilisée pour parcourir chaque clause individuellement et effectuer la simplification au niveau des littéraux.
 Ensuite, la fonction 'simplifie' est appelée récursivement pour traiter les clauses restantes.
-La fonction 'List.filter' est utilisée pour retirer les clauses vides du résultat.
 
 ---
 
@@ -80,6 +79,8 @@ Si aucun littéral pur n'est trouvé, l'exception "pas de littéral pur" est lev
 4. Donnez un exemple d'une formule pour laquelle les deux fonctions
    `solveur_split` et `solveur_dpll_rec` ont un comportement
    différent, et expliquez les différences entre ces deux fonctions.
+
+[[1,-2],[-1],[2]]
 
 La fonction 'solveur_split' explore toutes les branches possibles de manière exhaustive,
 elle cherche juste à simplifier avec les premiers littéral qu'elle trouve.
