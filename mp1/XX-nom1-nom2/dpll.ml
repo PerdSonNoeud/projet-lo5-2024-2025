@@ -52,11 +52,12 @@ let coloriage = [
    le littéral l à vrai *)
 let rec simplifie l clauses =
   match clauses with
-  | [] -> [] (* Si la liste des clauses est vide *)
-  | h :: t -> List.filter (fun clause -> clause <> [] )
-  ( ( List.fold_right (fun x acc -> if x = l then [] else if  x = -l then acc else x :: acc) h [] ) (* parcours la clause h et verifie si l est dans la clause h *)
-             :: ( simplifie l t ) ) (* List.filter retire les clauses vide *)
-
+  | [] -> []
+  | clause :: t -> 
+    if List.mem l clause then simplifie l t
+    else if List.mem (-l) clause then simplifie l ((List.filter (fun x -> x != -l) clause) :: t)
+    else clause :: simplifie l t
+    
 (* solveur_split : int list list -> int list -> int list option
    exemple d'utilisation de `simplifie' *)
 (* cette fonction ne doit pas être modifiée, sauf si vous changez 
@@ -89,8 +90,8 @@ let pur clauses =
     let rec find list =
         match list with
         | [] -> failwith "pas de littéral pur" (* exception car pas de littéral *)
-        | h :: t -> if List.mem ( -h ) list  then h else find t (* renvoie h si le littéral h est pur sinon il continue avec les autres littéraux *)
-    in find ( List.fold_right ( fun h acc -> acc @ h ) clauses [] ) (* List.fold_right concaténe toutes les clauses en une seule liste de littéraux. *)
+        | h :: t -> if (List.mem (-h) list) then h else find t (* renvoie h si le littéral h est pur sinon il continue avec les autres littéraux *)
+    in find (List.flatten clauses) (* List.fold_right concaténe toutes les clauses en une seule liste de littéraux. *)
 
 (* unitaire : int list list -> int
     - si `clauses' contient au moins une clause unitaire, retourne
@@ -102,32 +103,28 @@ let unitaire clauses =
     let rec aux_unitaire clauses =
         match clauses with
         | [] -> raise Not_found (* exception car pas de clause unitaire *)
-        | [x] :: _  -> x (* si la une clause a un element alors on retourne l'élément *)
+        | [x] :: _ -> x (* si la une clause a un element alors on retourne l'élément *)
         | _ :: t -> aux_unitaire t (* retourne alors les clauses restantes  *)
     in aux_unitaire clauses
 
 (* solveur_dpll_rec : int list list -> int list -> int list option *)
 let rec solveur_dpll_rec clauses interpretation =
   (* l'ensemble vide de clauses est satisfiable *)
-  if clauses = [] then Some interpretation else
-
-  (* la clause vide n'est jamais satisfiable *)
-  if mem [] clauses then None else
-
-  (* existance d'un unitaire  *)
-  try let l = unitaire clauses in solveur_dpll_rec (simplifie l clauses) (l :: interpretation) with Not_found -> (* test unitaire clauses et attrape l'exception s'il en a une *)
-
+  if clauses = [] then Some interpretation 
+  else if mem [] clauses then None (* la clause vide n'est jamais satisfiable *)
+  else try let l = unitaire clauses in (* existance d'un unitaire  *)
+    solveur_dpll_rec (simplifie l clauses) (l :: interpretation) 
+  with Not_found -> (* test unitaire clauses et attrape l'exception s'il en a une *)
   (* existance d'un pur *)
-  try let l = pur clauses in solveur_dpll_rec (simplifie l clauses) (l :: interpretation) with Failure _ -> (* test pur clauses et attrape l'exception s'il en a une *)
-
+  try let l = pur clauses in 
+    solveur_dpll_rec (simplifie l clauses) (l :: interpretation) 
+  with Failure _ -> (* test pur clauses et attrape l'exception s'il en a une *)
   (* branchement *)
   let l = List.hd ( List.hd clauses ) in
   let branche = solveur_dpll_rec (simplifie l clauses) (l::interpretation) in
     match branche with
     | None -> solveur_dpll_rec (simplifie (-l) clauses) ((-l) :: interpretation)
     | _ -> branche
-
-
 
 (* tests *)
 (* ----------------------------------------------------------- *)
