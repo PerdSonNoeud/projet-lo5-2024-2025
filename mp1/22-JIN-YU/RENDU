@@ -33,13 +33,11 @@ Nous avons testé que 'make dpll' s'exécute sans erreur et sans warnings et './
    - Si non, expliquez en quelques phrases en français comment
      fonctionne votre implémentation de `simplifie`.
 
-La fonction que nous avons écrite parcourt récursivement les clauses et applique des règles de simplification basées sur le littéral l :
-     - Si une clause contient le littéral l, la clause entière est supprimée, car elle est satisfaite.
-     - Si une clause contient le littéral opposé -l, ce littéral est retiré de la clause.
-     - Les autres littéraux sont conservés dans la clause.
-
-La fonction 'List.fold_right' est utilisée pour parcourir chaque clause individuellement et effectuer la simplification au niveau des littéraux.
-Ensuite, la fonction 'simplifie' est appelée récursivement pour traiter les clauses restantes.
+Nous avons utilisé la fonction "filter_map" pour parcourir la liste des clauses.
+Cette fonction permet d'appliquer une transformation à chaque clause tout en filtrant celles qui ne sont plus nécessaires :
+    - Si la clause contient le littéral l, cela signifie que la clause est satisfaite, donc elle est retirée de la liste (en retournant None).
+    - Si la clause contient l'opposé de l (i.e., -l), tu filtres ce littéral de la clause, puis tu gardes la clause simplifiée (en retournant Some avec la clause modifiée).
+    - Si la clause ne contient ni l ni -l, elle est gardée telle quelle (en retournant Some clause).
 
 ---
 
@@ -52,11 +50,8 @@ Ensuite, la fonction 'simplifie' est appelée récursivement pour traiter les cl
    comment ces fonctions auxiliaires sont utilisées dans votre
    implémentation de la fonction `unitaire`.
 
-La fonction 'unitaire' utilise une fonction auxiliaire interne appelée 'aux_unitaire' qui parcourt récursivement les clauses :
-   - Si aucune clause unitaire n'existe, elle lève l'exception Not_found.
-   - Si une clause unitaire est trouvée, elle renvoie cet élément.
-   - Sinon, elle continue avec les clauses suivantes.
-La fonction principale 'unitaire' appelle simplement cette fonction auxiliaire pour traiter les clauses.
+La fonction "unitaire" utilise "aux_unitaire" pour parcourir les clauses, et pour chaque clause, elle utilise "List.length" pour vérifier si la clause contient un seul élément.
+Si une clause est unitaire, elle renvoie ce littéral ; sinon, elle continue à chercher dans les clauses suivantes.
 
 ---
 
@@ -65,14 +60,9 @@ La fonction principale 'unitaire' appelle simplement cette fonction auxiliaire p
    quelques phrases en français comment ces fonctions auxiliaires sont
    utilisées dans votre implémentation de la fonction `pur`.
 
-Dans l'implémentation de la fonction 'pur', il y a deux fonctions auxiliaires principales :
-    - List.fold_right : Cette fonction est utilisée pour concaténer toutes les clauses en une seule liste de littéraux.
-    - List.mem : Cette fonction est utilisée pour vérifier si le littéral opposé de h (c'est-à-dire -h) existe dans la liste.
-      Si -h n'est pas trouvé, cela signifie que h est un littéral pur et peut être retourné.
-
-La fonction 'find' utilise ces auxiliaires pour parcourir la liste des littéraux et déterminer si un littéral est pur.
-Si aucun littéral pur n'est trouvé, l'exception "pas de littéral pur" est levée.
-
+La fonction "pur" utilise "List.flatten" pour obtenir une liste de tous les littéraux, puis "List.fold_right" pour éliminer les doublons.
+Ensuite, elle utilise "List.find" pour identifier le premier littéral qui n'a pas son opposé dans la liste (c'est-à-dire un littéral pur).
+Si un littéral pur est trouvé, il est renvoyé ; sinon, une exception est levée.
 
 ---
 
@@ -80,7 +70,9 @@ Si aucun littéral pur n'est trouvé, l'exception "pas de littéral pur" est lev
    `solveur_split` et `solveur_dpll_rec` ont un comportement
    différent, et expliquez les différences entre ces deux fonctions.
 
-[[1,-2],[-1],[2]]
+une formule  [[1; -2]; [-1; 2; 3]; [-3]] renvoie :
+    - Pour "solveur_split" : SAT 1 2 -3 0
+    - Pour "solveur_dpll_rec" : SAT -1 -2 -3 0
 
 La fonction 'solveur_split' explore toutes les branches possibles de manière exhaustive,
 elle cherche juste à simplifier avec les premiers littéral qu'elle trouve.
