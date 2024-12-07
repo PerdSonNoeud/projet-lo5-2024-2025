@@ -1,12 +1,12 @@
 (declare-datatypes () ((S s4 s3 s2 s1)))
-; l’ ensemble des sommets du graphe est S={s1 ,s2 ,s3 ,s4}
+; l’ensemble des sommets du graphe est S={s1 ,s2 ,s3 ,s4}
 
 (declare-fun A (S S) Bool)
 ; le predicat A(si ,sj) est vrai si l’ arete entre les sommets
-; si et sj existe , faux sinon
+; si et sj existe, faux sinon
 
 (assert (forall ((x S) (y S)) (=> (A x y) (not (= x y)))))
-; pas d’ aretes qui bouclent
+; pas d’aretes qui bouclent
 
 (assert (forall ((x S) (y S)) (=> (A x y) (A y x))))
 ; le graphe n’est pas dirige

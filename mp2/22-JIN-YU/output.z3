@@ -1,0 +1,8 @@
+(declare-datatypes () ((S s1 s2 s3 s4 s5 s6 )))
+(declare-fun A (S S) Bool)
+(assert (forall ((x S) (y S)) (=> (A x y) (not (= x y)))))
+(assert (forall ((x S) (y S)) (=> (A x y) (A y x))))
+(assert (forall ((x S)) (exists ((x1 S) (x2 S) (x3 S) ) (and (A x x1) (A x x2) (A x x3) (not (= x3 x1)) (not (= x1 x2)) (not (= x2 x3)) ))))
+(assert (forall ((x1 S) (x2 S) (x3 S) ) (or (not (A x1 x2)) (not (A x1 x3)) (not (A x2 x3)) )))
+(check-sat)
+(get-model)
