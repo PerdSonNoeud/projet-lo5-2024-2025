@@ -54,8 +54,8 @@ Exercice 2
     Quelles instances du problème avez-vous testées ? Quelles sont les limites de cette approche sur la machine que vous avez utilisée ?
     Réponse :
       Instances testées :
-        - s = 10, d = 5, c = 3 le temps d'exécution est de 3s mais des qu'on change la clique notre machine dépasse les 5 minutes
-
+        - s = 10, d = 5, c = 3 le temps d'exécution est de 3s mais des qu'on change la clique notre machine dépasse les 5 minutes et on ne sait pas s'il existe un graphe avec s=10, d=5 , c >= 3
+        - s = 10 , d = 6 , c >= 4 le temps d'exécution est superieure a 5 minutes sans savoir si on a un graphe existant
       Limites observées :
         - Temps de génération et traitement croissant avec des valeurs élevées de `s` et `d`.
         - Mémoire limitée pour des graphes très denses sur nos machines
@@ -66,8 +66,3 @@ Remarques supplémentaires (optionnel)
     Avez-vous d'autres observations ou commentaires sur votre rendu ?
     Réponse :
    **à remplir**
-
-
-
-   Quelles instances du problème avez-vous testées ? Quelles sont les limites de cette approche sur la machine que vous avez utilisée ?
-   Réponse :
