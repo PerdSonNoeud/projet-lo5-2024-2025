@@ -7,11 +7,10 @@ let generate_instance () =
   let c = int_of_string (read_line ()) in
 
   let oc = open_out "output.z3" in
+
   (* l’ensemble des sommets du graphe est S={s1, ..., s(s)} *)
   Printf.fprintf oc "(declare-datatypes () ((S ";
-  for i = 1 to s do
-    Printf.fprintf oc "s%d " i
-  done;
+  List.iter ( fun v -> Printf.fprintf oc "%s" v ) (List.init s (fun i -> Printf.sprintf "s%d " (i + 1)));
   Printf.fprintf oc ")))\n";
 
   (* le predicat A(si ,sj) est vrai si l’ arete entre les sommets si et sj existe, faux sinon *)
@@ -23,38 +22,21 @@ let generate_instance () =
   (* le graphe n’est pas dirige *)
   Printf.fprintf oc "(assert (forall ((x S) (y S)) (=> (A x y) (A y x))))\n";
 
-  (* le degre de chaque sommet est au moins d *)
+  (* le degre de chaque sommet est au moins 2 *)
   Printf.fprintf oc "(assert (forall ((x S)) (exists (";
-  for i = 1 to d do
-    Printf.fprintf oc "(x%d S) " i (* (x1 S), (x2 S), ..., (xd S) *)
-  done;
-
-  Printf.fprintf oc ") (and ";
-  for i = 1 to d do
-    Printf.fprintf oc "(A x x%d) " i (* (A x x1), (A x x2), ..., (A x xd) *)
-  done;
-
-  Printf.fprintf oc "(not (= x%d x%d)) " d 1; (* (not (= xd x1)) *)
-  for i = 1 to d - 1 do
-    Printf.fprintf oc "(not (= x%d x%d)) " i (i + 1) (* (not (= x1 x2)), (not (= x2 x3)), ..., (not (= xd-1 xd)) *)
-  done;
-
+  List.iter ( fun v -> Printf.fprintf oc "%s" v ) (List.init d (fun i -> Printf.sprintf "(x%d S) " (i + 1)));  (* (x1 S), (x2 S), ..., (xd S) *)
+  Printf.fprintf oc  ") (and ";
+  List.iter ( fun v -> Printf.fprintf oc "%s" v ) (List.init d ( fun i -> Printf.sprintf "(A x x%d) " (i + 1))); (* (A x x1), (A x x2), ..., (A x xd) *)
+  List.iter ( fun v -> Printf.fprintf oc "%s" v ) ( List.flatten ( List.init (d - 1) (fun i -> List.init (d - i - 1) (fun j -> Printf.sprintf "(not (= x%d x%d)) " (i + 1) (i + j + 2))))); (* (not (= x1 x2)), (not (= x2 x3)), ..., (not (= xd-1 xd)) *)
   Printf.fprintf oc "))))\n";
 
   (* il n’ existe aucune clique de taille c *)
   Printf.fprintf oc "(assert (forall (";
-  for i = 1 to c do
-    Printf.fprintf oc "(x%d S) " i (* (x1 S), (x2 S), ..., (xc S) *)
-  done;
-
+  List.iter ( fun v -> Printf.fprintf oc "%s" v ) (List.init c (fun i -> Printf.sprintf "(x%d S) " (i + 1)));   (* (x1 S), (x2 S), ..., (xc S) *)
   Printf.fprintf oc ") (or ";
-  for i = 1 to c do
-    for j = i + 1 to c do
-      Printf.fprintf oc "(not (A x%d x%d)) " i j (* (not (A x1 x2)), (not (A x1 x3)), ..., (not (A x2 x3)), ..., (not (A xc-1 xc)) *)
-    done
-  done;
-
+  List.iter ( fun v -> Printf.fprintf oc "%s" v ) (List.flatten (List.init c (fun i -> List.init (c - i - 1) (fun j -> Printf.sprintf "(not (A x%d x%d)) " (i + 1) (i + j + 2)))));  (* (not (A x1 x2)), (not (A x1 x3)), ..., (not (A x2 x3)), ..., (not (A xc-1 xc)) *)
   Printf.fprintf oc ")))\n";
+
 
   Printf.fprintf oc "(check-sat)\n";
 
