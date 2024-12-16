@@ -40,17 +40,26 @@ Exercice 1
 
     Avez-vous vérifié que Z3 accepte les fichiers exo11.z3, exo12a.z3, exo12b.z3, ... et qu'il produit les résultats escomptés ?
     Réponse :
-   **à remplir**
+      Oui, les fichiers ont été vérifiés avec Z3, et les résultats correspondent aux attentes.
+      Pour exo11.z3 : on obtient bien le résultat attendu unsat (error "line 26 column 10: model is not available")
+      Pour exo12a.z3 : pour 5 sommets on obtient unsat (error "line 26 column 10: model is not available")
+      Pour exo12b.z3 : pour 6 sommets ont obtient sat
 
 Exercice 2
 
     Avez-vous vérifié que le fichier generate.ml compile sans erreurs ni avertissements, et que Z3 accepte le fichier généré instance.z3 ?
     Réponse :
-   **à remplir**
+     Oui, le fichier `generate.ml` compile sans erreurs. Le fichier généré `output.z3` est accepté par Z3.
 
     Quelles instances du problème avez-vous testées ? Quelles sont les limites de cette approche sur la machine que vous avez utilisée ?
     Réponse :
-   **à remplir**
+      Instances testées :
+        - s = 10, d = 5, c = 3 le temps d'exécution est de 3s mais des qu'on change la clique notre machine dépasse les 5 minutes et on ne sait pas s'il existe un graphe avec s=10, d=5 , c >= 3
+        - s = 10 , d = 6 , c >= 4 le temps d'exécution est superieure a 5 minutes sans savoir si on a un graphe existant
+      Limites observées :
+        - Temps de génération et traitement croissant avec des valeurs élevées de `s` et `d`.
+        - Mémoire limitée pour des graphes très denses sur nos machines
+
 
 Remarques supplémentaires (optionnel)
 
